@@ -9,11 +9,11 @@ const assetStatus = document.getElementById('asset-status');
 const imageLink = document.getElementById('nasa-image-link');
 const missionStatus = document.getElementById('mission-status');
 
-let selectedPlanet = null; //the planet the user has selected for the mission is set to null
+let selectedPlanet = null; //the variable used to selecte what ios the planet being used
 let selectionRequest = 0; //to keep the latest selection when NASA replies out of order
 let galleryLoading = false; //to not load the gallery more than once at a time
 
-// NASA descriptions sometimes include HTML. Display them as plain text
+// NASA descriptions sometimes include HTML; Display them as plain text
 function plainDescription(description)
 {
     //treats the description as HTML and parses it into a document object
@@ -22,10 +22,10 @@ function plainDescription(description)
     return documentCopy.body.textContent.replace(/\s+/g, ' ').trim();
 }
 
-// Destination cards - use real buttons for mouse, touch, and keyboard selection.
+// Destination cards - use real buttons for mouse, touch, and keyboard selection
 function createPlanetCard(planet) 
 {
-    const column = document.createElement('div'); // Bootstrap - each planet uses six of the twelve columns.
+    const column = document.createElement('div'); // Bootstrap - each planet uses six of the twelve columns
     column.className = 'col-xs-6 planet-column';
 
     // Start a new row for positions 0, 2, 4, and 6 so the cards stay in pairs
@@ -37,7 +37,7 @@ function createPlanetCard(planet)
     card.setAttribute('aria-pressed', 'false'); //sets the aria-pressed attribute to false
     card.setAttribute('aria-label', 'Select ' + planet.name); //gives screen readers a label such as Select Mars
 
-    // Create the card structure and placeholders. The lines below fill in the name and type, then NASA fills the image and description.
+    // Creates the card structure and placeholders, he lines below fill in the name and type, then NASA fills the image and description
     card.innerHTML = `
         <span class="planet-picture"><span class="image-fallback">Loading NASA image...</span></span>
         <span class="planet-copy">
@@ -58,7 +58,7 @@ function createPlanetCard(planet)
     gallery.appendChild(column); //adds the column to the gallery
 }
 
-// Endpoint 1 - search for the chosen NASA media item for each planet.
+// Endpoint 1 - search for the chosen NASA media item for each planet
 async function loadPlanet(planet)
 {
     try //trys and recieves the data from the NASA API
@@ -77,7 +77,7 @@ async function loadPlanet(planet)
         planet.mediaTitle = details.title; //sets the title that nasa sent to the planet object
         const description = plainDescription(details.description); //cleans the NASA description and stores it in this local description variable
 
-        // Captions longer than 190 characters are shortened to 187 characters plus three dots.
+        // Captions longer than 190 characters are shortened to 187 characters plus three dots
         planet.card.querySelector('.planet-description').textContent = description.length > 190 ? description.slice(0, 187) + '...' : description || 'Explore NASA imagery of ' + planet.name + '.'; 
         
         const picture = planet.card.querySelector('.planet-picture'); //gets the picture element of the planet card
@@ -85,7 +85,7 @@ async function loadPlanet(planet)
         image.alt = details.title || planet.name; //sets alternative text for screen readers or when the image cannot display
         image.loading = 'lazy';//lets the browser delay loading this image until it is near the visible part of the page
 
-        // Show a fallback message if the image file fails to load.
+        // Show a fallback message if the image file fails to load
         image.addEventListener('error', () =>{
             picture.innerHTML = '<span class="image-fallback">NASA image could not load.</span>';
         });
@@ -103,10 +103,10 @@ async function loadPlanet(planet)
     }
 }
 
-// Load failed items again without repeating successful API requests.
+// Load failed items again without repeating successful API requests
 async function loadGallery()
 {
-    if (galleryLoading) return; //if the gallery is already loading, we don't want to load it again
+    if (galleryLoading) return; //if the gallery is already loading dont reload it
     galleryLoading = true; //tells the program that the gallery is loading
     retryButton.hidden = true; //hides the retry button while the gallery is loading
     galleryStatus.textContent = 'Loading NASA images and descriptions...'; //sets the text of the gallery-status element to 'Loading NASA images and descriptions...'
@@ -116,60 +116,60 @@ async function loadGallery()
     filterPlanets(); //filters the planets to show only the ones that match the search and type inputs
 }
 
-// Search and filter - keep two Bootstrap columns in planet order.
+// Search and filter - keep two Bootstrap columns in planet order
 function filterPlanets()
 {
     const search = searchInput.value.trim().toLowerCase(); //gets the value of the search input and trims it and makes it lowercase
     let visible = 0; //counts the number of visible planets
 
-    // Show or hide each planet based on the search and type inputs.
+    // Show or hide each planet based on the search and type inputs
     planets.forEach(planet => {
-        const matchesName = planet.name.toLowerCase().includes(search); // Check whether the planet name contains what the user typed, ignoring capitals.
-        const matchesType = typeInput.value === 'all' || planet.type === typeInput.value; // Allow every type if All is selected, or match the chosen planet type.
-        planet.column.hidden = !(matchesName && matchesType); // Hide the whole column if the planet fails either filter.
-        planet.column.classList.toggle('planet-row-start', !planet.column.hidden && visible % 2 === 0); // Start a fresh Bootstrap row after each pair of visible planets.
-        if (!planet.column.hidden) visible++; // Add one to the count for each card that stays visible.
+        const matchesName = planet.name.toLowerCase().includes(search); // Check whether the planet name contains what the user typed
+        const matchesType = typeInput.value === 'all' || planet.type === typeInput.value; // Allow every type if All is selected, or match the chosen planet type
+        planet.column.hidden = !(matchesName && matchesType); // Hide the whole column if the planet fails either filter
+        planet.column.classList.toggle('planet-row-start', !planet.column.hidden && visible % 2 === 0); // Start a fresh Bootstrap row after each pair of visible planets
+        if (!planet.column.hidden) visible++; // Add one to the count for each card that stays visible
     });
 
-    // Display the number of visible destinations, and note any NASA media that failed to load.
+    // Display the number of visible destinations, and note any NASA media that failed to load
     if (!galleryLoading){
-        const failed = planets.filter(planet => !planet.loaded).length; // Count planets whose NASA data has not loaded successfully.
-        galleryStatus.textContent = visible ? visible + ' destinations shown.' : 'No planets match. Try another name or planet type.'; // Show the visible count, or a message if the search has no matches.
-        if (failed) galleryStatus.textContent += ' NASA media could not load for ' + failed + ' destinations. You can retry.'; // Add a retry message if any NASA requests failed.
+        const failed = planets.filter(planet => !planet.loaded).length; // Count planets whose NASA data has not loaded successfully
+        galleryStatus.textContent = visible ? visible + ' destinations shown.' : 'No planets match. Try another name or planet type.'; // Show the visible count, or a message if the search has no matches
+        if (failed) galleryStatus.textContent += ' NASA media could not load for ' + failed + ' destinations. You can retry.'; // Add a retry message if any NASA requests failed
     }
 }
 
-// Endpoint 2 - retrieve image-file links for the selected destination.
+// Endpoint 2 - retrieve image-file links for the selected destination
 async function selectPlanet(planet)
 {
     selectedPlanet = planet; //sets the planet the user has selected to the planet that was clicked
+    const request = ++selectionRequest; // Give this request a number so only the latest selection can update the image link
 
-    const request = ++selectionRequest; // Give this request a number so only the latest selection can update the image link.
-
-    // Update the card states and the selected-destination text.
+    // Update the card states and the selected-destination text
     planets.forEach(destination => {
-        const isSelected = destination === planet; // Compare each planet to the one clicked to decide which card is selected.
-        destination.card.setAttribute('aria-pressed', String(isSelected)); // Tell screen readers which card is pressed. CSS also uses this to highlight it.
-        destination.card.querySelector('.planet-choice').textContent = isSelected ? 'Selected destination' : 'Select destination'; // Show Selected destination on the chosen card and Select destination on the others.
+        const isSelected = destination === planet; // Compare each planet to the one clicked to decide which card is selected
+        destination.card.setAttribute('aria-pressed', String(isSelected)); // Tell screen readers which card is pressed. CSS also uses this to highlight it
+        // Show Selected destination on the chosen card and Select destination on the others
+        destination.card.querySelector('.planet-choice').textContent = isSelected ? 'Selected destination' : 'Select destination'; 
     });
     
-    // Show the new destination and clear the previous message and image link while loading.
+    // Show the new destination and clear the previous message and image link while loading
     selectedText.textContent = 'Your destination: ' + planet.name;
     missionStatus.textContent = '';
     imageLink.hidden = true;
     imageLink.removeAttribute('href');
     assetStatus.textContent = 'Retrieving the selected NASA image...';
     try {
-        const result = await getNasaData('https://images-api.nasa.gov/asset/' + encodeURIComponent(planet.nasaId)); // Ask the asset endpoint for the image file links for the selected NASA ID.
-        const files = result.collection.items.filter(item => isImageUrl(item.href)); // Keep the image URLs and leave out metadata or other files from the response.
-        const image = files.find(item => item.href.includes('~medium')) || files[0]; // Prefer the medium image. If there is none, use the first image available.
-        if (!image) throw new Error('No image files were found.'); // Send execution to catch if NASA returned no usable image file.
-        if (request !== selectionRequest) return; // Ignore an older response if the user selects a different planet quickly.
-        // Give the link the HTTPS image address, show it, and report that it is ready.
+        const result = await getNasaData('https://images-api.nasa.gov/asset/' + encodeURIComponent(planet.nasaId)); // Ask the asset endpoint for the image file links for the selected NASA ID
+        const files = result.collection.items.filter(item => isImageUrl(item.href)); // Keep the image URLs and leave out metadata or other files from the response
+        const image = files.find(item => item.href.includes('~medium')) || files[0]; // Prefer the medium image, if none use the first image available
+        if (!image) throw new Error('No image files were found.'); // Send execution to catch if NASA returned no usable image file
+        if (request !== selectionRequest) return; // Ignore an older response if the user selects a different planet quickly
+        // Give the link the HTTPS image address, show it, and report that it is ready
         imageLink.href = secureImageUrl(image.href);
         imageLink.hidden = false;
         assetStatus.textContent = 'NASA image ready for ' + planet.name + '.';
-    // Handle a failed asset request and let the user retry by selecting the card again.
+    // Handle a failed asset request and let the user retry by selecting the card again
     } catch (error) {
         if (request !== selectionRequest) return;
         assetStatus.textContent = 'The full NASA image could not load. Select the card again to retry.';
@@ -177,32 +177,32 @@ async function selectPlanet(planet)
     }
 }
 
-// Launch mission - validate the form and pass the selection to page two.
+// Launch mission - validate the form and pass the selection to page two
 document.getElementById('mission-form').addEventListener('submit', event => {
-    event.preventDefault(); // Stop the browser from submitting and reloading the form before our checks run.
-// Require a destination before reading the requested study time.
+    event.preventDefault(); // Stop the browser from submitting and reloading the form before our checks run
+// Require a destination before reading the requested study time
     if (!selectedPlanet) {
         missionStatus.textContent = 'Choose a destination card first.';
         return;
     }
-    const minutes = Number(document.getElementById('duration').value); // Read the number input and convert its text value to a number.
-    // Keep these limits in sync with the duration input and the check on the Study Mission page.
+    const minutes = Number(document.getElementById('duration').value); // Read the number input and convert its text value to a number
+    // Keep these limits in sync with the duration input and the check on the Study Mission page
     if (!Number.isInteger(minutes) || minutes < 31 || minutes > 180) {
         missionStatus.textContent = 'Enter a whole number of minutes between 31 and 180.';
         return;
     }
-    // Query parameters carry the destination and minutes in the second page URL.
+    // Query parameters carry the destination and minutes in the second page URL
     const missionParameters = new URLSearchParams();
-    // Add the chosen planet and minutes to the query string, then open page two.
+    // Add the chosen planet and minutes to the query string, then open page two
     missionParameters.set('planet', selectedPlanet.name);
     missionParameters.set('minutes', minutes);
     window.location.href = 'mission.html?' + missionParameters.toString();
 });
 
-// Run the filters when either input changes, and retry NASA requests when asked.
+// Run the filters when either input changes, and retry NASA requests when asked
 searchInput.addEventListener('input', filterPlanets);
 typeInput.addEventListener('change', filterPlanets);
 retryButton.addEventListener('click', loadGallery);
-// Create the cards first, then load their NASA images and descriptions.
+// Create the cards first, then load their NASA images and descriptions
 planets.forEach(createPlanetCard);
 loadGallery();

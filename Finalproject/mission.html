@@ -41,7 +41,7 @@
 
         <!-- Users following steps -->
         <section id="mission-details" aria-labelledby="destination-name" hidden>
-            <!-- Place the shuttle and the NASA planet above the timer panel. -->
+            <!-- Place the shuttle and the NASA planet above the timer panel -->
             <div class="mission-scene">
                 <div class="mission-ship">
                     <img src="images/spaceship.png" alt="Space shuttle facing the destination">
@@ -53,21 +53,21 @@
                 </div>
             </div>
 
-            <!-- Show the current block, remaining focus time, and timer controls. -->
+            <!-- Show the current block, remaining focus time, and timer controls -->
             <div class="mission-overview mission-panel text-center">
                 <h2 id="destination-name"></h2>
 
-                <!-- The first clock shows the current focus or break block. -->
+                <!-- The first clock shows the current focus or break block -->
                 <p id="timer-phase" class="mission-label">Focus</p>
                 <p id="mission-countdown" class="mission-countdown" role="timer" aria-label="Time remaining"></p>
 
-                <!-- The second clock shows all focus time left, including future blocks. -->
+                <!-- The second clock shows all focus time left, including future blocks -->
                 <p class="mission-label">Focus remaining</p>
 
-                <!-- mission.js fills this second clock with the total focus time left. -->
+                <!-- mission.js fills this second clock with the total focus time left -->
                 <p id="total-countdown" role="timer" aria-label="Total focus time remaining"></p>
 
-                <!-- Announce timer status changes without reading every countdown tick. -->
+                <!-- Announce timer status changes without reading every countdown tick -->
                 <p id="timer-status" role="status">Ready to start.</p>
 
                 <!-- Mission controls - start once or change mission -->
